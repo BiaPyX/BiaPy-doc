@@ -1,5 +1,5 @@
-Classification
---------------
+Image classification
+--------------------
 
 .. toctree::
    :maxdepth: 1

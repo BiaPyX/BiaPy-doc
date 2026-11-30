@@ -1,5 +1,5 @@
-Super-resolution
-----------------
+Single image super-resolution
+-----------------------------
 
 .. toctree::
    :maxdepth: 1

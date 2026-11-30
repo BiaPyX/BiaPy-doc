@@ -1,5 +1,5 @@
-Denoising
----------
+Image denoising
+---------------
 
 .. toctree::
    :maxdepth: 1
