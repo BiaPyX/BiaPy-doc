@@ -130,27 +130,63 @@ image cannot be inspected.
 Get a configuration template
 ----------------------------
 
-Print or save the basic configuration template of a workflow, the one in
-``biapy/config/templates``. Its data paths are placeholders (``/path/to/data``)
-to replace before running it:
+Print or save a configuration template of ``biapy/config/templates``: the basic
+one of a workflow, or any by its name (see ``list-templates`` below). Its data
+paths are placeholders (``/path/to/data``) to replace before running it:
 
 .. code-block:: console
 
    biapy get-config-template --workflow WORKFLOW --ndim 2D_OR_3D [--store <file.yaml>] [--json]
+   biapy get-config-template --template NAME [--store <file.yaml>] [--json]
 
 Arguments and options:
 
 * ``--workflow``: workflow type (the ``PROBLEM.TYPE`` value), such as
-  ``SEMANTIC_SEG``.
-* ``--ndim``: ``2D`` or ``3D``.
+  ``SEMANTIC_SEG``. With ``--ndim``.
+* ``--ndim``: ``2D`` or ``3D``. With ``--workflow``.
+* ``--template``: name of a template, as ``list-templates`` gives it, such as
+  ``instance_segmentation/2d_cellpose_sam``. Instead of ``--workflow`` and
+  ``--ndim``.
 * ``--store``: save the template to this YAML file, as it is (with its
   comments).
 * ``--json``: print the result as JSON, with the template in ``config`` and the
   file it was saved to, if any, in ``stored_in``.
 
 Without ``--store`` nor ``--json``, the template is printed as YAML. The command
-exits with status ``0`` on success, ``1`` if the workflow or dimensionality is
-not valid, and ``2`` for invalid command-line arguments.
+exits with status ``0`` on success, ``1`` if the workflow, dimensionality or
+template is not valid, and ``2`` for invalid command-line arguments.
+
+List the configuration templates
+--------------------------------
+
+List the configuration templates BiaPy has: the basic one of each workflow and
+others, some of which run a pretrained model with no training, such as
+Cellpose-SAM:
+
+.. code-block:: console
+
+   biapy list-templates [--workflow WORKFLOW] [--ndim 2D_OR_3D] [--json]
+
+Arguments and options:
+
+* ``--workflow``: only the templates of this workflow type, such as
+  ``INSTANCE_SEG``.
+* ``--ndim``: only those of ``2D`` or ``3D``.
+* ``--json``: print the result as JSON, with the templates in ``templates``,
+  each with:
+
+  * ``name``: what ``get-config-template --template`` takes.
+  * ``workflow`` and ``ndim``: its ``PROBLEM.TYPE`` and ``PROBLEM.NDIM``.
+  * ``trains``: whether it trains a model; if not, it only predicts.
+  * ``architecture``: its ``MODEL.ARCHITECTURE``.
+  * ``pretrained``: what it loads already trained, or ``null``: the weights of
+    a model such as ``cpsam_v2`` (Cellpose-SAM), the ID of a BioImage Model Zoo
+    model, or ``checkpoint`` (a checkpoint file of yours,
+    ``PATHS.CHECKPOINT_FILE``).
+  * ``description``: the comments at its top, or ``null``.
+
+The command exits with status ``0`` on success, ``1`` if the workflow or
+dimensionality is not valid, and ``2`` for invalid command-line arguments.
 
 Create a configuration from the data
 ------------------------------------
@@ -199,7 +235,7 @@ that BiaPy can use. It needs internet and may take a minute:
 .. code-block:: console
 
    biapy search-bmz-models [--workflow WORKFLOW] [--ndim 2D_OR_3D] \
-       [--nchannels N] [--nclasses N] [--query WORDS] [--json]
+       [--nchannels N] [--nclasses N] [--query WORDS] [--limit N] [--full] [--json]
 
 Arguments and options (all optional; by default, all the models):
 
@@ -210,6 +246,12 @@ Arguments and options (all optional; by default, all the models):
 * ``--nclasses``: number of classes of the data.
 * ``--query``: words that must appear in the model's name, description or tags,
   such as ``nuclei``.
+* ``--limit``: give at most this number of models, with a warning if more were
+  found.
+* ``--full``: give every field of each model. By default, only the main ones
+  (``id``, ``name``, ``description`` cut to 200 characters, ``tags``,
+  ``workflow_type``, ``ndim``, ``input_channels``, ``representation`` and
+  ``url``), which keeps the result short for agents.
 * ``--json``: print the result as JSON, with the models in ``models``.
 
 Each model is listed with its identifier (the value for

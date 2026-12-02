@@ -75,12 +75,15 @@ a ``biapy`` subcommand: see :doc:`cli` for what each returns.
    * - ``list_workflows``
      - ``list-workflows``
      - The workflows BiaPy can run.
+   * - ``list_templates``
+     - ``list-templates``
+     - The configuration templates BiaPy has, some with a pretrained model.
    * - ``inspect_image``
      - ``inspect-image``
      - Describe an image: 2D or 3D, channels.
    * - ``get_config_template``
      - ``get-config-template``
-     - The basic configuration of a workflow.
+     - A configuration template: the basic one of a workflow, or one by name.
    * - ``create_config``
      - ``create-config``
      - Create a configuration adapted to the data, as the wizard does.
