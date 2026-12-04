@@ -415,17 +415,21 @@ Follow a job
 ------------
 
 Say whether a job is running, where it is (the training epoch, the test images
-processed) and, if it failed, why:
+processed and the time left) and, if it failed, why:
 
 .. code-block:: console
 
-   biapy job-status <job_folder> [--run-id N] [--json]
+   biapy job-status <job_folder> [--run-id N] [--wait SECONDS] [--json]
 
 Arguments and options:
 
 * ``job_folder``: folder of the job, ``<result_dir>/<name>``.
 * ``--run-id``: run to describe. By default, the one started last with
   ``biapy run``, or else the one run last.
+* ``--wait``: wait up to this many seconds for the job to end (``completed``,
+  ``failed`` or ``stopped``) before answering: it answers as soon as the job
+  ends, or after that time with the job still running. By default, it answers
+  at once. Use it to wait for a job instead of asking again and again.
 * ``--json``: print the result as JSON, with:
 
   * ``job`` and ``run_id``: the run described.
@@ -443,8 +447,11 @@ Arguments and options:
   * ``progress``: the ``phase`` (``train`` or ``test``), the ``epoch`` it is in
     of the ``epochs`` planned (counted from 1), the training time ``elapsed``
     and the ``estimated_total``, as BiaPy prints them after each epoch, the
-    ``test_images`` processed (not known in classification), and the values of
-    the ``last`` epoch, as in ``inspect-results``.
+    ``test_images`` processed (not known in classification) of the
+    ``test_total`` (known for jobs started with ``biapy run``), the
+    ``seconds_per_image`` the test takes and the ``test_remaining_seconds`` it
+    needs to end, and the values of the ``last`` epoch, as in
+    ``inspect-results``.
   * ``resources``: the CPU, RAM and GPU memory it uses now, or ``null`` if it
     is not running. The GPU memory is only known for NVIDIA GPUs.
   * ``error``: if it failed, the end of its output, with the error.

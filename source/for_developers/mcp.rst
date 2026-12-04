@@ -104,7 +104,8 @@ a ``biapy`` subcommand: see :doc:`cli` for what each returns.
      - Run a job in the background.
    * - ``job_status``
      - ``job-status``
-     - Whether a job is running, where it is and, if it failed, why.
+     - Whether a job is running, where it is (with the test's time left) and,
+       if it failed, why; with ``wait``, it waits for the job to end.
    * - ``stop_job``
      - ``stop-job``
      - Stop a job started with ``run``.
