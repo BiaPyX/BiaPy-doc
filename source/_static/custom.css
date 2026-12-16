@@ -29,3 +29,12 @@
 details.summary-expand-to-see-how-to-configure > summary {
     color: #1D5C87;
 }
+
+/* Figure captions: left-aligned and marked as such */
+.rst-content figure figcaption {
+    text-align: left;
+}
+.rst-content figure figcaption .caption-text::before {
+    content: "Figure: ";
+    font-weight: bold;
+}
