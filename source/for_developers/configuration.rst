@@ -59,6 +59,13 @@ Data management
 
 The ``DATA.PATCH_SIZE`` variable is used to specify the shape of the images that will be used in the workflow. The order of the dimensions for 2D images is ``(y,x,c)`` and for 3D images it is ``(z,y,x,c)``. To ensure all images have a minimum size of ``DATA.PATCH_SIZE`` you can use ``DATA.REFLECT_TO_COMPLETE_SHAPE`` to ``True`` and those images smaller in any dimension will be padded with reflect. 
 
+.. figure:: ../img/patch_sampling_strategies.svg
+   :align: center
+   :width: 100%
+   :alt: The three training patch sampling strategies on two images with sparse objects: tiles covers each image with a grid of patches, many of them background only; random takes REPLICATE patches at random positions of each image; foreground_oversampling does the same but centres a share of them on the foreground.
+
+   **Training patch sampling strategies** (``DATA.TRAIN.PATCH_SAMPLING``), on two training images of different size. With ``'tiles'`` the number of patches per epoch depends on the image sizes and many of them may contain only background (see :ref:`data_filtering` to discard them); with ``'random'`` and ``'foreground_oversampling'`` it is the number of images times ``DATA.TRAIN.REPLICATE``. ``REPLICATE`` in the figure stands for ``DATA.TRAIN.REPLICATE``, which with ``'tiles'`` repeats all the tiles that many times per epoch.
+
 .. tabs::
 
   .. tab:: Train data
@@ -68,6 +75,23 @@ The ``DATA.PATCH_SIZE`` variable is used to specify the shape of the images that
         How the training patches are taken from the images is controlled by ``DATA.TRAIN.PATCH_SAMPLING``:
 
         * ``'tiles'`` (default): each image is divided into patches of size ``DATA.PATCH_SIZE`` using ``DATA.TRAIN.OVERLAP`` and ``DATA.TRAIN.PADDING``. By default, the minimum overlap is used, and the patches will always cover the entire image. On each epoch all these patches are visited, so large images weigh more.
+
+          .. tip::
+
+              As the whole image is covered, many patches may contain only background (e.g. in sparse images or around the sample), which slows down training and biases the model towards background. To discard them, set ``DATA.FILTER_BY_IMAGE`` to ``False`` and use ``DATA.TRAIN.FILTER_SAMPLES`` (and ``DATA.VAL.FILTER_SAMPLES`` for the validation data) to filter patch by patch (see :ref:`data_filtering`). For example, to remove the patches with less than 1% of foreground pixels (only for semantic segmentation, instance segmentation and detection) or with almost no signal in the raw image:
+
+              .. code-block:: yaml
+
+                DATA:
+                  FILTER_BY_IMAGE: False
+                  TRAIN:
+                    FILTER_SAMPLES:
+                      ENABLE: True
+                      PROPS: [['foreground']]
+                      VALUES: [[0.01]]
+                      SIGNS: [['lt']]
+
+              For workflows without a foreground mask use the raw image intensities instead, e.g. ``PROPS: [['mean']]``, ``VALUES: [[<threshold>]]`` and ``SIGNS: [['lt']]``, where the threshold depends on the image data type.
 
         * ``'random'``: one patch at a random position of each image each time it is used (``DATA.TRAIN.REPLICATE`` sets how many patches are taken from each image per epoch). Every image weighs the same and the patches change every epoch, but small or scarce structures may be missed. With ``DATA.TRAIN.PROBABILITY_MAP`` the patch centres are drawn from a probability map so most patches have foreground in their middle (``DATA.TRAIN.W_FOREGROUND`` and ``DATA.TRAIN.W_BACKGROUND`` set the weight of the foreground and background voxels). The maps are stored next to the targets, in ``<DATA.TRAIN.GT_PATH>_prob_maps``.
 
@@ -113,6 +137,8 @@ Apart from TIFF, H5 and Zarr files, BiaPy reads `OME-Zarr <https://ngff.openmicr
 All the Zarr files written by BiaPy (e.g. the predictions made by chunks) are OME-Zarr images with the voxel size of the input image. ``DATA.OME_ZARR.VERSION`` selects the OME-Zarr version, ``0.5`` (Zarr format 3, default) or ``0.4`` (Zarr format 2, for viewers that do not read the newer one yet), and ``DATA.OME_ZARR.PYRAMID_LEVELS`` the number of resolution levels written so viewers can show large images quickly (``1``, the default, writes only the full resolution).
 
 To convert your data, the `tif_to_zarr.py <https://github.com/BiaPyX/BiaPy/blob/master/biapy/utils/scripts/tif_to_zarr.py>`__ and `h5_to_zarr.py <https://github.com/BiaPyX/BiaPy/blob/master/biapy/utils/scripts/h5_to_zarr.py>`__ scripts write OME-Zarr images by default.
+
+.. _data_filtering:
 
 Data filtering
 **************
