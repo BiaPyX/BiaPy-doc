@@ -92,7 +92,8 @@ a ``biapy`` subcommand: see :doc:`cli` for what each returns.
      - Check a configuration.
    * - ``check_data``
      - ``check-data``
-     - Check that the data can be used.
+     - Check that the data can be used, and give its statistics (sizes,
+       intensities, classes, objects).
    * - ``search_bmz_models``
      - ``search-bmz-models``
      - Search the BioImage Model Zoo for pretrained models BiaPy can use.

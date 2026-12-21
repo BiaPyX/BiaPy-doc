@@ -81,8 +81,18 @@ Arguments and options:
 * ``--percentage``: percentage of each Zarr/H5 image to check; defaults to
   ``100``.
 * ``--json``: print the result as JSON, with what was found in each folder
-  (``folders``) and, in super-resolution, the upscaling of the targets
-  (``upscaling``).
+  (``folders``: number of files, channels, classes and ``statistics``) and, in
+  super-resolution, the upscaling of the targets (``upscaling``).
+
+Besides checking the data, it gives the statistics of each folder, as the
+wizard measures them on up to 64 files: for raw images, their size, voxel size,
+data type and intensity by channel; for semantic masks, the classes, the
+fraction of the image they cover and the number and size of the objects of each
+class; for instance masks, the objects by image, their size and shape (and the
+representations that suit them); for detection, the points by image. The text
+output summarizes them in one line by folder. They have the same keys as the
+``statistics`` of the predictions in ``inspect-results``, so both can be
+compared.
 
 The configuration-file form and the direct-folder form are alternatives; do
 not combine them. The command exits with status ``0`` if the data is usable,
@@ -217,8 +227,9 @@ Arguments and options:
 * ``--store``: save the configuration to this YAML file, with a summary of what
   was decided on top.
 * ``--json``: print the result as JSON, with what was found in each folder
-  (``folders``), the configuration (``config``) and the summary of what was
-  decided (``summary``).
+  (``folders``, as ``check-data`` gives it, statistics included), the
+  configuration (``config``) and the summary of what was decided
+  (``summary``).
 
 Semantic segmentation, instance segmentation and detection are planned from the
 data; for the other workflows the configuration is valid but generic, and a
