@@ -469,7 +469,7 @@ Choose your installation method
 
             pip install "biapy[mcp]"
 
-        Then add the server to your agent (once), from the environment where BiaPy is installed: ::
+        Then add the server, and the BiaPy skill, to your agent (once), from the environment where BiaPy is installed: ::
 
             biapy mcp --setup claude    # Claude Code
             biapy mcp --setup codex     # Codex
