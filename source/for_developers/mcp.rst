@@ -26,17 +26,20 @@ agents (MCP)"):
    biapy mcp --setup claude    # or codex; print for any other agent
 
 ``biapy mcp --setup`` writes the agent's configuration, so that it starts the
-server (``biapy mcp``) by itself in each conversation. Run it in the
+server (``biapy mcp``) by itself in each conversation, and copies the
+:ref:`BiaPy skill <mcp-skill>` to the agent's skills folder. Run it in the
 environment where BiaPy is installed: the configuration uses the full path of
 that environment's ``biapy``, because agents don't have the environment
 activated.
 
 * ``--setup claude`` adds it for your user with the ``claude`` command, if it is
-  installed. If not (e.g. you use Claude Code only in VS Code), it writes a
-  ``.mcp.json`` file in the current folder, which Claude Code uses when that
-  folder is opened.
+  installed, and copies the skill to ``~/.claude/skills/biapy``. If not (e.g.
+  you use Claude Code only in VS Code), it writes a ``.mcp.json`` file in the
+  current folder and copies the skill to its ``.claude/skills/biapy``, which
+  Claude Code uses when that folder is opened.
 * ``--setup codex`` adds it with the ``codex`` command, if it is installed, or
-  else to ``~/.codex/config.toml``.
+  else to ``~/.codex/config.toml``, and copies the skill to
+  ``~/.codex/skills/biapy``.
 
 Then open a new conversation in the agent. In Claude Code, ``/mcp`` shows
 ``biapy`` as connected.
@@ -57,7 +60,21 @@ agent, e.g. Claude Desktop (``claude_desktop_config.json``) or Cursor
    }
 
 The path is the output of ``which biapy`` (``where biapy`` on Windows) in the
-environment where BiaPy is installed.
+environment where BiaPy is installed. It also prints the folder of the skill:
+copy it to the agent's skills folder, named ``biapy``, if the agent uses skills.
+
+.. _mcp-skill:
+
+The BiaPy skill
+~~~~~~~~~~~~~~~
+
+The skill (``biapy/agent/skill/SKILL.md``, installed with BiaPy) tells the agent
+what it needs to know to use BiaPy well: how to choose between training a model
+and applying a pretrained one, the configuration keys it will need, rules on
+changing configurations, on time and on failed jobs, how to check the results,
+and what to report. It complements the server's instructions, which give the
+order of the steps. At the start of each conversation the agent sees only the
+skill's name and description, and reads the whole skill when a task fits it.
 
 Tools
 -----
